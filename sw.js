@@ -1,50 +1,36 @@
 const CACHE_NAME = 'chess-pwa-v1';
-const ASSETS_TO_CACHE = [
-    './',
-    './chess.html',
-    './manifest.json',
-    './icon-192.png',
-    './icon-512.png'
-];
 
-// تثبيت Service Worker وتخزين الملفات في الكاش
+// تثبيت وتفعيل فوري بدون قائمة ملفات ثابتة
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS_TO_CACHE);
-        })
-    );
     self.skipWaiting();
 });
 
-// تفعيل النسخة الجديدة وحذف أي كاش قديم
+// حذف أي كاش قديم عند تحديث الإصدار
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cache) => {
-                    if (cache !== CACHE_NAME) {
-                        return caches.delete(cache);
-                    }
-                })
-            );
-        })
+        caches.keys().then((keys) =>
+            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        )
     );
     self.clients.claim();
 });
 
-// جلب الملفات من الكاش أولاً، ثم الشبكة عند الحاجة
+// تخزين أي ملف يُطلب تلقائياً والعمل أوفلاين عند انقطاع الشبكة
 self.addEventListener('fetch', (event) => {
+    if (event.request.method !== 'GET') return;
+
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-            return fetch(event.request).catch(() => {
-                if (event.request.mode === 'navigate') {
-                    return caches.match('./chess.html');
+        fetch(event.request)
+            .then((networkResponse) => {
+                if (networkResponse && networkResponse.status === 200) {
+                    const responseClone = networkResponse.clone();
+                    caches.open(CACHE_NAME).then((cache) => {
+                        cache.put(event.request, responseClone);
+                    });
                 }
-            });
-        })
+                return networkResponse;
+            })
+            .catch(() => caches.match(event.request))
     );
 });
+
