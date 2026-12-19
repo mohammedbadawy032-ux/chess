@@ -1,0 +1,30 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "شطرنج",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "شطرنج",
+  "start_url": " https://mohammedbadawy032-ux.github.io/chess/",
+  "theme_color": "#7b61ff",
+  "icons": [
+    {
+      "src": "https://mohammedbadawy032-ux.github.io/chess/icon-192.png",
+      "isSquare": false,
+      "isPng": true,
+      "isWebp": false,
+      "isJpg": false,
+      "width": 0,
+      "is512x512": false,
+      "is256x256": false,
+      "is192x192": false
+    }
+  ],
+  "id": "لعبة الشطرنج الاحترافية",
+  "lang": "en",
+  "categories": [
+    "entertainment",
+    "games"
+  ]
+}
